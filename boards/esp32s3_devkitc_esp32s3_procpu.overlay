@@ -1,0 +1,46 @@
+/*
+ * DCF77-передатчик: несущая LEDC на GPIO10.
+ *
+ * Если Workbench не подхватит overlay под этим именем,
+ * переименуй в esp32s3_devkitc_procpu.overlay.
+ */
+
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	pwmleds {
+		compatible = "pwm-leds";
+
+		dcf_carrier: dcf_carrier {
+			/* канал 0, 77,5 кГц, обычная полярность */
+			pwms = <&ledc0 0 PWM_HZ(77500) PWM_POLARITY_NORMAL>;
+		};
+	};
+};
+
+&pinctrl {
+	ledc0_default: ledc0_default {
+		group1 {
+			pinmux = <LEDC_CH0_GPIO10>;
+			output-enable;
+		};
+	};
+};
+
+&ledc0 {
+	status = "okay";
+	pinctrl-0 = <&ledc0_default>;
+	pinctrl-names = "default";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel0: channel@0 {
+		reg = <0x0>;
+		timer = <0>;
+	};
+};
+
+/* нативный USB (Serial/JTAG) для команд от Python-скрипта */
+&usb_serial {
+	status = "okay";
+};
